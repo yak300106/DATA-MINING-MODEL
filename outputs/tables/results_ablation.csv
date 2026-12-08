@@ -1,0 +1,11 @@
+,Precision,Recall,F1,ROC-AUC,PR-AUC
+SCC (all features),0.5884,0.5573,0.5724,0.9291,0.5947
+  - without CUSUM,0.6524,0.5140,0.5750,0.9308,0.6017
+  - without shell/global coherence,0.6043,0.5406,0.5707,0.9279,0.5916
+"  - without quiet-time baseline (z, base)",0.3441,0.4600,0.3937,0.8815,0.3389
+  - without space weather,0.5411,0.5243,0.5326,0.9166,0.5485
+GBDT on baseline features only,0.2062,0.5552,0.3007,0.8634,0.2638
+Decision Tree +SCC features,0.5594,0.4932,0.5242,0.8615,0.4629
+K-NN +SCC features,0.2816,0.4597,0.3492,0.8357,0.3589
+Naive Bayes +SCC features,0.2304,0.4142,0.2961,0.8156,0.1923
+SVM (RBF) +SCC features,0.0875,0.5838,0.1522,0.7407,0.0905

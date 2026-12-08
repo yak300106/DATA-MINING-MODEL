@@ -1,0 +1,7 @@
+data/processed/
+__pycache__/
+*.pyc
+.DS_Store
+report/node_modules/
+*.docx#
+~$*

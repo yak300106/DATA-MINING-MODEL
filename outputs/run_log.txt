@@ -1,0 +1,93 @@
+
+==============================================================================
+STEP 1  TLE extraction
+==============================================================================
+  using cached data/processed/tle_sample.pkl (run with --extract to rebuild)
+
+==============================================================================
+STEP 2  Space-weather indices (NASA OMNI2)
+==============================================================================
+  1096 days | Kp max 9.0 | Dst min -406 nT | F10.7 range 112-413 sfu
+
+==============================================================================
+STEP 3  Preprocessing & feature engineering
+==============================================================================
+  813,608 object-days | 1,163 objects | anomaly rate 3.99% | maneuver days 14,979
+
+==============================================================================
+STEP 4  Exploratory data analysis
+==============================================================================
+  objects                    1,163
+  tle_rows                   1,710,172
+  daily_rows                 813,608
+  median_tle_gap_h           9.60
+  median_days_per_object     732.00
+  missing_da_dt_pct          2.30
+  best_lag_days              1
+
+==============================================================================
+STEP 5  Modelling - chronological split
+==============================================================================
+  train 2023-02-12 -> 2023-12-31  rows  179,568  positives 3.80%
+  val   2024-01-01 -> 2024-04-30  rows   81,678  positives 4.58%
+  test  2024-05-01 -> 2025-12-30  rows  433,922  positives 3.96%
+
+  Baseline features (9): alt, da_dt, log_bstar, dbstar, dincl, kp_max, dst_min, ap_mean, f107
+  Proposed adds (12): z_decay, z_decay_lag1, z_decay_3d, cusum, shell_coh, global_coh, kp_max_lag1, d_dst, ap_3day, f107_81, base_med, da_dt_lag1
+  Decision Tree                F1=0.288  AUC=0.835  P=0.207  R=0.473  (6s)
+  K-NN                         F1=0.227  AUC=0.776  P=0.156  R=0.414  (57s)
+  Naive Bayes                  F1=0.184  AUC=0.761  P=0.108  R=0.622  (4s)
+  SVM (RBF)                    F1=0.212  AUC=0.800  P=0.129  R=0.586  (67s)
+  Proposed: SCC detector       F1=0.572  AUC=0.929  P=0.588  R=0.557  (9s)
+  CUSUM rule (unsupervised)    F1=0.193  AUC=0.746  P=0.114  R=0.612  (3s)
+
+==============================================================================
+RESULTS  (test set: May 2024 - Dec 2025)
+==============================================================================
+                           Accuracy  Precision  Recall     F1  ROC-AUC  FAR (FPR)    MCC  PR-AUC
+Decision Tree                 0.908      0.207   0.473  0.288    0.835      0.075  0.271   0.193
+K-NN                          0.888      0.156   0.414  0.227    0.776      0.092  0.205   0.181
+Naive Bayes                   0.782      0.108   0.622  0.184    0.761      0.212  0.191   0.156
+SVM (RBF)                     0.828      0.129   0.586  0.212    0.800      0.163  0.215   0.135
+Proposed: SCC detector        0.967      0.588   0.557  0.572    0.929      0.016  0.555   0.595
+CUSUM rule (unsupervised)     0.797      0.114   0.612  0.193    0.746      0.195  0.199   0.192
+
+                           Storm recall  Quiet-day FAR  Storm events detected  Median lead (days)
+Decision Tree                     0.323          0.051                  0.438                 1.0
+K-NN                              0.418          0.069                  0.329                 1.0
+Naive Bayes                       0.895          0.063                  0.833                 1.0
+SVM (RBF)                         0.851          0.143                  0.791                 1.0
+Proposed: SCC detector            0.551          0.012                  0.498                 1.0
+CUSUM rule (unsupervised)         0.643          0.202                  0.526                 2.0
+
+==============================================================================
+ABLATION  (proposed SCC detector)
+==============================================================================
+  SCC (all features)                           F1=0.572  AUC=0.929  PR-AUC=0.595
+    - without CUSUM                            F1=0.575  AUC=0.931  PR-AUC=0.602
+    - without shell/global coherence           F1=0.571  AUC=0.928  PR-AUC=0.592
+    - without quiet-time baseline (z, base)    F1=0.394  AUC=0.881  PR-AUC=0.339
+    - without space weather                    F1=0.533  AUC=0.917  PR-AUC=0.548
+  GBDT on baseline features only               F1=0.301  AUC=0.863  PR-AUC=0.264
+  Decision Tree +SCC features                  F1=0.524  AUC=0.861  PR-AUC=0.463
+  K-NN +SCC features                           F1=0.349  AUC=0.836  PR-AUC=0.359
+  Naive Bayes +SCC features                    F1=0.296  AUC=0.816  PR-AUC=0.192
+  SVM (RBF) +SCC features                      F1=0.152  AUC=0.741  PR-AUC=0.090
+
+==============================================================================
+FEATURE IMPORTANCE  (permutation, proposed SCC)
+==============================================================================
+z_decay         0.0533
+alt             0.0396
+z_decay_3d      0.0212
+base_med        0.0189
+log_bstar       0.0147
+da_dt           0.0095
+d_dst           0.0087
+z_decay_lag1    0.0049
+da_dt_lag1      0.0041
+dbstar          0.0025
+
+==============================================================================
+DONE in 310s  |  figures -> outputs/figures  tables -> outputs/tables
+==============================================================================

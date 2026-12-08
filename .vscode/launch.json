@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "1. Full pipeline (cached data)", "type": "debugpy", "request": "launch",
+     "program": "${workspaceFolder}/run_pipeline.py", "console": "integratedTerminal", "cwd": "${workspaceFolder}"},
+    {"name": "1b. Quick pipeline (no EDA/ablation)", "type": "debugpy", "request": "launch",
+     "program": "${workspaceFolder}/run_pipeline.py", "args": ["--quick"], "console": "integratedTerminal", "cwd": "${workspaceFolder}"},
+    {"name": "1c. Full pipeline + re-extract raw TLE zips", "type": "debugpy", "request": "launch",
+     "program": "${workspaceFolder}/run_pipeline.py", "args": ["--extract"], "console": "integratedTerminal", "cwd": "${workspaceFolder}"},
+    {"name": "2. Demo: Gannon storm alert report", "type": "debugpy", "request": "launch",
+     "program": "${workspaceFolder}/demo.py", "args": ["--date", "2024-05-10"], "console": "integratedTerminal", "cwd": "${workspaceFolder}"},
+    {"name": "3. Demo: single satellite plot", "type": "debugpy", "request": "launch",
+     "program": "${workspaceFolder}/demo.py", "args": ["--norad", "${input:norad}"], "console": "integratedTerminal", "cwd": "${workspaceFolder}"}
+  ],
+  "inputs": [{"id": "norad", "type": "promptString", "description": "NORAD id (must be a multiple of 20, e.g. 45400)", "default": "45400"}]
+}
